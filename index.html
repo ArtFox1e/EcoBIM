@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoPlume Designer — Симуляция распространения загрязнений</title>
+    
+    <!-- CesiumJS -->
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.115/Build/Cesium/Cesium.js"></script>
+    <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.115/Build/Cesium/Widgets/widgets.css">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 3D ВЬЮПОРТ -->
+    <div id="cesiumContainer"></div>
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+    <div id="topBar" class="panel glass">
+        <div class="logo">
+            <span class="logo-icon">🌫️</span>
+            <h1>EcoPlume Designer</h1>
+        </div>
+        <div class="top-actions">
+            <button id="btnNewProject" class="btn btn-primary">📄 Новый</button>
+            <button id="btnLoadProject" class="btn btn-secondary">📂 Открыть</button>
+            <button id="btnSaveProject" class="btn btn-secondary">💾 Сохранить</button>
+            <button id="btnExportReport" class="btn btn-accent">📊 Отчёт</button>
+            <input type="file" id="fileInput" accept=".json" style="display: none;">
+        </div>
+    </div>
+
+    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <div id="leftPanel" class="panel glass">
+        <div class="section">
+            <h3>🌍 Локация</h3>
+            <div class="input-group">
+                <label>Широта (°)</label>
+                <input type="number" id="inputLat" value="55.7558" step="0.0001">
+            </div>
+            <div class="input-group">
+                <label>Долгота (°)</label>
+                <input type="number" id="inputLon" value="37.6173" step="0.0001">
+            </div>
+            <button id="btnFlyTo" class="btn btn-primary full-width">🚀 Перелететь</button>
+            <button id="btnPickLocation" class="btn btn-secondary full-width">🖱️ Выбрать на карте</button>
+        </div>
+
+        <div class="section">
+            <h3>🏭 Объекты</h3>
+            <div id="factoriesList" class="list-container">
+                <p class="hint">Нет добавленных объектов</p>
+            </div>
+            <button id="btnAddFactory" class="btn btn-primary full-width">➕ Добавить завод</button>
+            <p class="hint">GLB-модели в папку assets/models/</p>
+        </div>
+
+        <div class="section">
+            <h3>☢️ Источники</h3>
+            <div id="sourcesList" class="list-container">
+                <p class="hint">Нет источников</p>
+            </div>
+            <button id="btnAddSource" class="btn btn-warning full-width" disabled>➕ Добавить источник</button>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ ПАНЕЛЬ -->
+    <div id="rightPanel" class="panel glass">
+        <h3>🌪️ Параметры симуляции</h3>
+        
+        <div class="subsection">
+            <h4>🌡️ Метеоусловия</h4>
+            <div class="input-group">
+                <label>Скорость ветра U (м/с)</label>
+                <input type="number" id="inputWindSpeed" value="5.0" step="0.1" min="0.1">
+            </div>
+            <div class="input-group">
+                <label>Направление ветра (°)</label>
+                <input type="number" id="inputWindDir" value="270" step="1" min="0" max="360">
+                <span class="hint">0° — Север, 90° — Восток</span>
+            </div>
+            <div class="input-group">
+                <label>Класс устойчивости Pasquill</label>
+                <select id="selectStability">
+                    <option value="A">A — Очень неустойчивый</option>
+                    <option value="B">B — Неустойчивый</option>
+                    <option value="C">C — Слабо неустойчивый</option>
+                    <option value="D" selected>D — Нейтральный</option>
+                    <option value="E">E — Слабо устойчивый</option>
+                    <option value="F">F — Устойчивый</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Температура воздуха (°C)</label>
+                <input type="number" id="inputTemp" value="15" step="1">
+            </div>
+            <div class="input-group">
+                <label>Давление (кПа)</label>
+                <input type="number" id="inputPressure" value="101.3" step="0.1">
+            </div>
+        </div>
+
+        <div id="sourceParamsSection" class="subsection hidden">
+            <h4>📍 Параметры источника</h4>
+            <div class="input-group">
+                <label>Название</label>
+                <input type="text" id="inputSourceName" placeholder="Труба №1">
+            </div>
+            <div class="input-group">
+                <label>Тип вещества</label>
+                <select id="selectSubstance"></select>
+            </div>
+            <div class="input-group">
+                <label>Расход выброса Q (г/с)</label>
+                <input type="number" id="inputQ" value="10.0" step="0.1" min="0">
+            </div>
+            <div class="input-group">
+                <label>Высота источника H (м)</label>
+                <input type="number" id="inputStackHeight" value="50" step="1" min="1">
+            </div>
+            <div class="input-group">
+                <label>Скорость выхода газа (м/с)</label>
+                <input type="number" id="inputGasVelocity" value="15" step="0.1">
+            </div>
+            <div class="input-group">
+                <label>Диаметр трубы (м)</label>
+                <input type="number" id="inputStackDiameter" value="2.0" step="0.1">
+            </div>
+            <div class="input-group">
+                <label>Температура газа (°C)</label>
+                <input type="number" id="inputGasTemp" value="120" step="1">
+            </div>
+            
+            <div class="filter-section">
+                <h5>🛡️ Фильтр/очистка</h5>
+                <div class="input-group">
+                    <label>Эффективность (%)</label>
+                    <input type="range" id="inputFilterEfficiency" min="0" max="99" value="0">
+                    <span id="filterValueLabel">0%</span>
+                </div>
+                <div class="calculation-note">
+                    Эффективный Q = <span id="effectiveQ">10.0</span> г/с
+                </div>
+            </div>
+        </div>
+
+        <div class="subsection">
+            <button id="btnRunSimulation" class="btn btn-success full-width large">▶️ Запустить симуляцию</button>
+            <button id="btnClearPlume" class="btn btn-danger full-width">🗑️ Очистить</button>
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="chkRealtime" checked>
+                    Реальное время
+                </label>
+            </div>
+        </div>
+
+        <!-- Мини-легенда результатов -->
+        <div id="concentrationMiniLegend" class="subsection hidden">
+            <h4>📊 Результаты</h4>
+            <div class="mini-stat">
+                <span class="stat-label">Макс. концентрация:</span>
+                <span id="statMaxConcentration" class="stat-value">--</span>
+            </div>
+            <div class="mini-stat">
+                <span class="stat-label">Расстояние максимума:</span>
+                <span id="statMaxDistance" class="stat-value">--</span>
+            </div>
+            <div class="mini-stat">
+                <span class="stat-label">Зона превышения ПДК:</span>
+                <span id="statDangerZone" class="stat-value">--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- НИЖНЯЯ ПАНЕЛЬ -->
+    <div id="bottomBar" class="panel glass">
+        <div class="legend">
+            <span class="legend-title">Концентрация (мг/м³):</span>
+            <div class="legend-gradient"></div>
+            <div class="legend-labels">
+                <span>0</span>
+                <span>0.01</span>
+                <span>0.1</span>
+                <span>0.5</span>
+                <span>1.0</span>
+                <span>5.0</span>
+                <span>10+</span>
+            </div>
+        </div>
+        <div class="status">
+            <span id="statusText">Готов к работе</span>
+            <span id="coordsDisplay">Lat: --, Lon: --</span>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ: Добавление завода -->
+    <div id="modalAddFactory" class="modal hidden">
+        <div class="modal-content glass">
+            <h3>🏭 Добавить объект</h3>
+            <div class="input-group">
+                <label>Тип модели:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="factoryType" value="procedural" checked> Примитивная</label>
+                    <label><input type="radio" name="factoryType" value="glb"> Загрузить GLB</label>
+                </div>
+            </div>
+            <div id="glbInputGroup" class="input-group hidden">
+                <label>Файл .glb:</label>
+                <input type="file" id="inputGlbFile" accept=".glb">
+            </div>
+            <div class="input-group">
+                <label>Название:</label>
+                <input type="text" id="inputFactoryName" placeholder="Завод №1">
+            </div>
+            <div class="modal-actions">
+                <button id="btnConfirmAddFactory" class="btn btn-primary">Добавить</button>
+                <button id="btnCancelAddFactory" class="btn btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ: Туториал -->
+    <div id="modalTutorial" class="modal hidden">
+        <div class="modal-content glass wide">
+            <h2>🎓 EcoPlume Designer</h2>
+            <div class="tutorial-content">
+                <p><strong>Цель:</strong> Симуляция распространения загрязняющих веществ.</p>
+                <ol>
+                    <li>📍 <strong>Выберите локацию</strong> — координаты или клик на карте</li>
+                    <li>🏭 <strong>Добавьте завод</strong> — примитивная модель или GLB</li>
+                    <li>☢️ <strong>Разместите источник</strong> — кликните по заводу</li>
+                    <li>🌪️ <strong>Настройте метео</strong> — ветер, устойчивость</li>
+                    <li>▶️ <strong>Запустите симуляцию</strong> — Gaussian Plume в 3D</li>
+                    <li>🛡️ <strong>Установите фильтр</strong> — оцените эффективность</li>
+                </ol>
+            </div>
+            <div class="modal-actions">
+                <button id="btnCloseTutorial" class="btn btn-primary">Начать работу</button>
+                <label><input type="checkbox" id="chkSkipTutorial"> Больше не показывать</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- СКРИПТЫ (строгий порядок!) -->
+    <script src="app.js"></script>
+    <script src="map.js"></script>
+    <script src="simulation.js"></script>
+    <script src="visualization.js"></script>
+    <script src="ui-controller.js"></script>
+    <script src="data-manager.js"></script>
+</body>
+</html>

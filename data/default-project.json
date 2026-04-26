@@ -1,0 +1,24 @@
+{
+    "project": {
+        "name": "Демо-проект",
+        "createdAt": "2024-01-01T00:00:00Z",
+        "modifiedAt": "2024-01-01T00:00:00Z"
+    },
+    "location": {
+        "latitude": 55.7558,
+        "longitude": 37.6173,
+        "altitude": 0
+    },
+    "factories": [],
+    "sources": [],
+    "weather": {
+        "windSpeed": 5.0,
+        "windDirection": 270,
+        "stabilityClass": "D",
+        "temperature": 15,
+        "pressure": 101.3
+    },
+    "simulation": {
+        "isRealtime": true
+    }
+}

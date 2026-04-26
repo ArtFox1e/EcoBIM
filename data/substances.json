@@ -1,0 +1,76 @@
+{
+    "substances": [
+        {
+            "id": "pm25",
+            "name": "PM2.5",
+            "fullName": "Твёрдые частицы ≤ 2.5 мкм",
+            "defaultQ": 5.0,
+            "unit": "г/с",
+            "dangerLevel": 0.035,
+            "color": "#a855f7"
+        },
+        {
+            "id": "pm10",
+            "name": "PM10",
+            "fullName": "Твёрдые частицы ≤ 10 мкм",
+            "defaultQ": 10.0,
+            "unit": "г/с",
+            "dangerLevel": 0.05,
+            "color": "#7c3aed"
+        },
+        {
+            "id": "so2",
+            "name": "SO₂",
+            "fullName": "Диоксид серы",
+            "defaultQ": 15.0,
+            "unit": "г/с",
+            "dangerLevel": 0.5,
+            "color": "#f97316"
+        },
+        {
+            "id": "nox",
+            "name": "NOₓ",
+            "fullName": "Оксиды азота",
+            "defaultQ": 12.0,
+            "unit": "г/с",
+            "dangerLevel": 0.2,
+            "color": "#ef4444"
+        },
+        {
+            "id": "co",
+            "name": "CO",
+            "fullName": "Угарный газ",
+            "defaultQ": 20.0,
+            "unit": "г/с",
+            "dangerLevel": 5.0,
+            "color": "#eab308"
+        },
+        {
+            "id": "co2",
+            "name": "CO₂",
+            "fullName": "Диоксид углерода",
+            "defaultQ": 100.0,
+            "unit": "г/с",
+            "dangerLevel": 9000.0,
+            "color": "#22c55e"
+        },
+        {
+            "id": "h2s",
+            "name": "H₂S",
+            "fullName": "Сероводород",
+            "defaultQ": 2.0,
+            "unit": "г/с",
+            "dangerLevel": 0.008,
+            "color": "#dc2626"
+        },
+        {
+            "id": "nh3",
+            "name": "NH₃",
+            "fullName": "Аммиак",
+            "defaultQ": 3.0,
+            "unit": "г/с",
+            "dangerLevel": 0.2,
+            "color": "#3b82f6"
+        }
+    ]
+}
